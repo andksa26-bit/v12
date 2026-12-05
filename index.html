@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#244b35"><title>أبو حاتم v12 | إدارة الحلال</title>
+<meta name="theme-color" content="#244b35"><title>أبو حاتم v13 | إدارة الحلال</title>
 <style>
 :root{--green:#244b35;--green2:#356b49;--gold:#d7a866;--bg:#f3f5f1;--card:#fff;--ink:#243229;--muted:#718076;--line:#e2e8e2;--red:#b94a48}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,"Segoe UI",sans-serif}
@@ -143,12 +143,14 @@ input,select,textarea{font-size:16px}
 #lockScreen input{max-width:220px;text-align:center;letter-spacing:6px;font-size:22px}
 #lockMsg{color:#f6c7c3;min-height:20px;font-weight:700}
 .tag.warn{background:#fff3d9;color:#8a6212}
+.hide{display:none!important}
+.nav button[data-page="supplies"]:before{content:"🧰"}
 </style></head>
 <body>
-<header><h1>🐑 أبو حاتم | إدارة الحلال <span style='font-size:12px;color:#f0d49f;font-weight:normal'>v12</span></h1><p>متابعة القطيع والمواليد والمبيعات والمصروفات في مكان واحد</p></header>
+<header><h1>🐑 أبو حاتم | إدارة الحلال <span style='font-size:12px;color:#f0d49f;font-weight:normal'>v13</span></h1><p>متابعة القطيع والمواليد والمبيعات والمصروفات في مكان واحد</p></header>
 <main>
 <nav class="nav" id="nav">
-<button class="active" data-page="home">الرئيسية</button><button data-page="animals">سجل الحيوانات</button><button data-page="moves">حركة القطيع</button><button data-page="expenses">الأعلاف والمصروفات</button><button data-page="feed">حاسبة العلف</button><button data-page="health">الصحة والتطعيمات</button><button data-page="reports">التقارير والنسخ</button>
+<button class="active" data-page="home">الرئيسية</button><button data-page="animals">سجل الحيوانات</button><button data-page="moves">حركة القطيع</button><button data-page="expenses">الأعلاف والمصروفات</button><button data-page="supplies">لوازم الغنم</button><button data-page="feed">حاسبة العلف</button><button data-page="health">الصحة والتطعيمات</button><button data-page="reports">التقارير والنسخ</button>
 </nav>
 <section id="home" class="page active">
 <div class="panel"><h2>تفصيل قطيع الغنم</h2><div class="grid">
@@ -209,6 +211,7 @@ input,select,textarea{font-size:16px}
 <div class="panel"><h2>إضافة مصروف أو مشتريات</h2><form id="expenseForm">
 <div class="field"><label>التاريخ</label><input type="date" id="expDate" required></div>
 <div class="field"><label>التصنيف</label><select id="expCategory"><option>شعير فلكس</option><option>وافي تربية</option><option>مكعبات روابي 21</option><option>برسيم</option><option>قصب</option><option>رودس</option><option>أعلاف أخرى</option><option>أدوية وفيتامينات</option><option>مستلزمات وأخرى</option></select></div>
+<div class="field hide" id="expOtherField"><label>اسم الصنف / البند الجديد</label><input id="expOther" placeholder="مثال: قش، ملح، حبوب..."></div>
 <div class="field"><label>الوصف / المورد</label><input id="expDesc" required placeholder="مثال: شعير 10 أكياس"></div>
 <div class="field"><label>الكمية</label><input type="number" id="expQty" min="0" step=".01" value="1"></div>
 <div class="field"><label>الوحدة</label><input id="expUnit" placeholder="كيس، كيلو، بالة..."></div>
@@ -225,6 +228,7 @@ input,select,textarea{font-size:16px}
 <form id="stockForm">
 <div class="field"><label>نوع الحركة</label><select id="stockAction"><option value="شراء">شراء وإضافة للمخزون</option><option value="صرف">صرف واستهلاك من المخزون</option></select></div>
 <div class="field"><label>الصنف</label><select id="stockCategory"></select></div>
+<div class="field hide" id="stockOtherField"><label>اسم الصنف الجديد</label><input id="stockOther" placeholder="اكتب اسم العلف"></div>
 <div class="field"><label>الكمية</label><input type="number" id="stockQty" min="0.01" step="0.01" required></div>
 <div class="field"><label>الوحدة</label><input id="stockUnit" required placeholder="كيس، كيلو، بالة..."></div>
 <div class="field"><label>التاريخ</label><input type="date" id="stockDate" required></div>
@@ -233,6 +237,25 @@ input,select,textarea{font-size:16px}
 <div class="panel"><h2>الرصيد الحالي للمخزون</h2><div class="table-wrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>إجمالي الوارد</th><th>إجمالي المنصرف</th><th>المتبقي</th></tr></thead><tbody id="stockBalanceBody"></tbody></table></div></div>
 <div class="panel"><h2>سجل حركة المخزون</h2><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th>ملاحظات</th></tr></thead><tbody id="stockMovesBody"></tbody></table></div></div>
 <div class="panel"><h2>سجل المصروفات</h2><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>التصنيف</th><th>الوصف</th><th>الكمية</th><th>المبلغ</th><th>الدورة المالية</th><th>إجراء</th></tr></thead><tbody id="expensesBody"></tbody></table></div><h2 style="margin-top:22px">ملخص الدورات المالية (من 27 إلى 26)</h2><div class="table-wrap"><table><thead><tr><th>الدورة</th><th>بداية الدورة</th><th>نهاية الدورة</th><th>إجمالي المصروفات</th></tr></thead><tbody id="cyclesBody"></tbody></table></div></div>
+</section>
+<section id="supplies" class="page">
+<div class="panel"><h2 id="supFormTitle">إضافة لوازم الغنم</h2>
+<p class="muted">سجّل مشتريات الحظيرة: شبوك، طوايل، مشارب، معالف وغيرها. تُضاف التكلفة تلقائيًا إلى المصروفات والدورة المالية.</p>
+<form id="supForm">
+<input type="hidden" id="supId">
+<div class="field"><label>التاريخ</label><input type="date" id="supDate" required></div>
+<div class="field"><label>التصنيف</label><select id="supCategory"></select></div>
+<div class="field hide" id="supOtherField"><label>اسم الصنف الجديد</label><input id="supOther" placeholder="مثال: مراوح، إضاءة، باب..."></div>
+<div class="field"><label>الوصف / المورد</label><input id="supDesc" placeholder="مثال: شبك 20 متر من محل..."></div>
+<div class="field"><label>الكمية</label><input type="number" id="supQty" min="0" step=".01" value="1"></div>
+<div class="field"><label>الوحدة</label><input id="supUnit" placeholder="قطعة، متر، لفة..."></div>
+<div class="field"><label>المبلغ الإجمالي (ريال)</label><input type="number" id="supAmount" min="0" step=".01" required></div>
+<div class="field"><label>ملاحظات</label><input id="supNotes"></div>
+<button class="primary" type="submit">حفظ</button>
+<button class="secondary hide" type="button" id="supCancel">إلغاء التعديل</button></form></div>
+<div class="panel"><h2>ملخص اللوازم حسب التصنيف</h2><div class="table-wrap"><table style="min-width:420px"><thead><tr><th>التصنيف</th><th>عدد المشتريات</th><th>الإجمالي (ر.س)</th></tr></thead><tbody id="supSummaryBody"></tbody></table></div></div>
+<div class="panel"><h2>سجل اللوازم</h2><div class="table-wrap"><table><thead><tr><th>التاريخ</th><th>التصنيف</th><th>الوصف</th><th>الكمية</th><th>المبلغ</th><th>إجراءات</th></tr></thead><tbody id="supBody"></tbody></table></div></div>
+<div class="panel"><h2>إدارة تصنيفات اللوازم</h2><p class="muted">أي تصنيف جديد تكتبه من خيار «أخرى» يُحفظ هنا ويظهر في القائمة. حذف التصنيف لا يحذف السجلات السابقة.</p><div class="table-wrap"><table style="min-width:300px"><thead><tr><th>التصنيف</th><th>إجراء</th></tr></thead><tbody id="supTypesBody"></tbody></table></div></div>
 </section>
 <section id="feed" class="page">
 <div class="panel"><h2>حاسبة العلف</h2><p class="muted">حدّد مقرر كل صنف لكل رأس يوميًا (كبير / صغير)، فيحسب التطبيق الاحتياج اليومي والأسبوعي والشهري والتكلفة والأيام المتبقية من المخزون. الصغير = أقل من 12 شهرًا.</p>
@@ -265,18 +288,23 @@ input,select,textarea{font-size:16px}
 <script>
 const KEY='abu_hatim_v6_data';
 let db=load();
-db.stockMoves=Array.isArray(db.stockMoves)?db.stockMoves:[];
-db.health=Array.isArray(db.health)?db.health:[];
+const DEFAULT_FEEDS=['شعير فلكس','وافي تربية','مكعبات روابي 21','برسيم','قصب','رودس'];
+const DEFAULT_SUPPLIES=['شبوك','طوايل','مشارب','معالف','مظلات وسقوف','أدوات ومعدات'];
+function norm(){
+['animals','moves','expenses','stockMoves','health','supplies'].forEach(k=>{db[k]=Array.isArray(db[k])?db[k]:[]});
 db.rations=(db.rations&&typeof db.rations==='object'&&!Array.isArray(db.rations))?db.rations:{};
-db.feedTypes=Array.isArray(db.feedTypes)&&db.feedTypes.length?db.feedTypes:['شعير فلكس','وافي تربية','مكعبات روابي 21','برسيم','قصب','رودس','أعلاف أخرى'];
+db.feedTypes=Array.isArray(db.feedTypes)&&db.feedTypes.length?db.feedTypes:DEFAULT_FEEDS.slice();
+db.supplyTypes=Array.isArray(db.supplyTypes)&&db.supplyTypes.length?db.supplyTypes:DEFAULT_SUPPLIES.slice();
+}
+norm();
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{animals:[],moves:[],expenses:[]}}catch(e){return{animals:[],moves:[],expenses:[]}}}
-function uid(){try{if(crypto&&crypto.randomUUID)return uid()}catch(e){}return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
+function uid(){try{if(crypto&&crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'id'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){alert('تعذّر حفظ البيانات (الذاكرة ممتلئة؟). صدّر نسخة احتياطية الآن.');return false}}
 function save(){persist();render()}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function isYoungA(a){if(!a.dob)return false;let d=new Date(a.dob+'T12:00:00'),now=new Date();let m=(now.getFullYear()-d.getFullYear())*12+now.getMonth()-d.getMonth();if(now.getDate()<d.getDate())m--;return m<12&&m>=0}
 function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-['moveDate','expDate','stockDate'].forEach(id=>document.getElementById(id).value=today());
+['moveDate','expDate','stockDate','supDate'].forEach(id=>document.getElementById(id).value=today());
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.page).classList.add('active')});
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function age(d){if(!d)return'غير محدد';let a=new Date(d+'T12:00:00'),n=new Date(),m=(n.getFullYear()-a.getFullYear())*12+n.getMonth()-a.getMonth();if(n.getDate()<a.getDate())m--;return m<0?'تاريخ غير صحيح':m<12?`${m} شهر`:`${Math.floor(m/12)} سنة و${m%12} شهر`}
@@ -295,7 +323,7 @@ sSheep.textContent=n('غنم');sGoat.textContent=n('ماعز');sMale.textContent
 sYoung.textContent=count(live,isYoung);sAdult.textContent=count(live,a=>!isYoung(a));
 sBirths.textContent=count(db.moves,m=>m.action==='ولادة');sExpenses.textContent=db.expenses.reduce((s,e)=>s+Number(e.amount||0),0).toFixed(2)+' ر.س';
 herdSummary.textContent=`الغنم: ${n('غنم')} رأس — الماعز: ${n('ماعز')} رأس. الصغير يُحسب تلقائيًا لمن عمره أقل من 12 شهرًا بناءً على تاريخ الميلاد.`;
-renderAnimals();renderMoves();renderExpenses();renderStock();renderFinance();renderFeed();renderHealth();renderAlerts();
+renderAnimals();renderMoves();renderExpenses();renderStock();renderFinance();renderFeed();renderHealth();renderAlerts();renderSupplies();
 }
 function renderAnimals(){let q=animalSearch.value.toLowerCase(),f=animalFilter.value;let rows=db.animals.filter(a=>(!f||a.type===f)&&(`${a.no||''} ${a.notes||''} ${a.type}`).toLowerCase().includes(q));animalsBody.innerHTML=rows.map(a=>`<tr><td>${esc(a.no||'—')}</td><td>${esc(a.type)}</td><td>${esc(a.sex)}</td><td>${esc(a.dob||'—')}</td><td>${esc(age(a.dob))}</td><td>${a.qty}</td><td><span class="tag">${esc(a.status)}</span></td><td class="actions"><button class="secondary" onclick="editAnimal('${a.id}')">تعديل</button><button class="danger" onclick="deleteAnimal('${a.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="8" class="empty">لا توجد سجلات بعد</td></tr>'}
 animalSearch.oninput=renderAnimals;animalFilter.onchange=renderAnimals;
@@ -320,17 +348,27 @@ db.moves=db.moves.filter(x=>x.id!==id);save()}
 expenseForm.onsubmit=e=>{e.preventDefault();let amount=+expAmount.value;if(!(amount>=0))return alert('المبلغ غير صحيح');
 let qty=+expQty.value||0,unit=expUnit.value.trim(),cat=expCategory.value,date=expDate.value,desc=expDesc.value.trim();
 let toStock=expStock.value==='1';
-if(toStock){if(!db.feedTypes.includes(cat))return alert('الإضافة للمخزون متاحة لأصناف العلف فقط');if(!(qty>0)||!unit)return alert('اكتب الكمية والوحدة لإضافتها للمخزون')}
+let isOther=cat==='__other__';
+if(isOther){cat=expOther.value.trim();if(!cat)return alert('اكتب اسم الصنف أو البند');let ex=db.feedTypes.find(x=>x.toLowerCase()===cat.toLowerCase());if(ex)cat=ex}
+if(toStock){if(!isOther&&!db.feedTypes.includes(cat))return alert('الإضافة للمخزون متاحة لأصناف العلف فقط');if(!(qty>0)||!unit)return alert('اكتب الكمية والوحدة لإضافتها للمخزون');if(!db.feedTypes.includes(cat))db.feedTypes.push(cat)}
 db.expenses.push({id:uid(),date,category:cat,desc,qty,unit,amount});
 if(toStock)db.stockMoves.push({id:uid(),action:'شراء',category:cat,qty,unit,date,notes:'من فاتورة: '+desc});
 expenseForm.reset();expDate.value=today();expQty.value=1;save()};
 function renderExpenses(){expensesBody.innerHTML=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.desc)}</td><td>${x.qty||''} ${esc(x.unit||'')}</td><td>${Number(x.amount).toFixed(2)}</td><td>${financial(x.date).label}</td><td><button class="danger" onclick="deleteExpense('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">لا توجد مصروفات</td></tr>';let map={};db.expenses.forEach(x=>{let c=financial(x.date);map[c.label]??={...c,total:0};map[c.label].total+=+x.amount});cyclesBody.innerHTML=Object.values(map).sort((a,b)=>b.start.localeCompare(a.start)).map(c=>`<tr><td>${c.label}</td><td>${c.start}</td><td>${c.end}</td><td>${c.total.toFixed(2)} ر.س</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد بيانات</td></tr>'}
-function deleteExpense(id){if(confirm('حذف المصروف؟')){db.expenses=db.expenses.filter(x=>x.id!==id);save()}}
-function refreshFeedTypes(){let opts=db.feedTypes.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');stockCategory.innerHTML=opts;expCategory.innerHTML=opts+`<option>أدوية وفيتامينات</option><option>مستلزمات وأخرى</option>`;feedTypesBody.innerHTML=db.feedTypes.map((x,i)=>`<tr><td>${esc(x)}</td><td class="actions"><button type="button" class="secondary" onclick="renameFeedType(${i})">تعديل الاسم</button><button type="button" class="danger" onclick="removeFeedType(${i})">حذف</button></td></tr>`).join('')}
+function deleteExpense(id){if(confirm('حذف المصروف؟')){db.expenses=db.expenses.filter(x=>x.id!==id);db.supplies=db.supplies.filter(x=>x.expId!==id);save()}}
+function toggleOther(){expOtherField.classList.toggle('hide',expCategory.value!=='__other__');stockOtherField.classList.toggle('hide',stockCategory.value!=='__other__')}
+expCategory.onchange=toggleOther;stockCategory.onchange=toggleOther;
+function refreshFeedTypes(){let opts=db.feedTypes.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');const OTHER='<option value="__other__">➕ أخرى (أضف صنفًا جديدًا)</option>';
+let sv=stockCategory.value,ev=expCategory.value;
+stockCategory.innerHTML=opts+OTHER;expCategory.innerHTML=opts+`<option>أدوية وفيتامينات</option><option>مستلزمات وأخرى</option>`+OTHER;
+if([...stockCategory.options].some(o=>o.value===sv))stockCategory.value=sv;
+if([...expCategory.options].some(o=>o.value===ev))expCategory.value=ev;
+toggleOther();
+feedTypesBody.innerHTML=db.feedTypes.map((x,i)=>`<tr><td>${esc(x)}</td><td class="actions"><button type="button" class="secondary" onclick="renameFeedType(${i})">تعديل الاسم</button><button type="button" class="danger" onclick="removeFeedType(${i})">حذف</button></td></tr>`).join('')}
 addFeedTypeBtn.onclick=()=>{let name=newFeedType.value.trim();if(!name)return alert('اكتب اسم العلف');if(db.feedTypes.some(x=>x.toLowerCase()===name.toLowerCase()))return alert('هذا الصنف موجود مسبقًا');db.feedTypes.push(name);newFeedType.value='';save()};
 function renameFeedType(i){let old=db.feedTypes[i],name=prompt('اكتب الاسم الجديد للصنف:',old);if(name===null)return;name=name.trim();if(!name)return alert('الاسم لا يمكن أن يكون فارغًا');if(db.feedTypes.some((x,j)=>j!==i&&x.toLowerCase()===name.toLowerCase()))return alert('هذا الاسم مستخدم لصنف آخر');db.feedTypes[i]=name;if(db.rations[old]){db.rations[name]=db.rations[old];delete db.rations[old]}db.stockMoves.forEach(x=>{if(x.category===old)x.category=name});db.expenses.forEach(x=>{if(x.category===old)x.category=name});save()}
 function removeFeedType(i){let name=db.feedTypes[i];if(!confirm(`حذف الصنف "${name}" من قائمة الاختيار؟ السجلات السابقة ستبقى محفوظة.`))return;db.feedTypes.splice(i,1);save()}
-stockForm.onsubmit=e=>{e.preventDefault();let action=stockAction.value,category=stockCategory.value,qty=Number(stockQty.value),unit=stockUnit.value.trim();if(!(qty>0)||!unit)return alert('أدخل كمية ووحدة صحيحتين');let key=x=>x.category===category&&String(x.unit||'').trim().toLowerCase()===unit.toLowerCase();let balance=db.stockMoves.filter(key).reduce((sum,x)=>sum+(x.action==='شراء'?Number(x.qty):-Number(x.qty)),0);if(action==='صرف'&&qty>balance+1e-9)return alert(`الكمية غير كافية. المتوفر حاليًا: ${balance} ${unit}`);db.stockMoves.push({id:(crypto.randomUUID?uid():String(Date.now())+Math.random()),action,category,qty,unit,date:stockDate.value,notes:stockNotes.value.trim()});stockForm.reset();stockDate.value=today();save()};
+stockForm.onsubmit=e=>{e.preventDefault();let action=stockAction.value,category=stockCategory.value,qty=Number(stockQty.value),unit=stockUnit.value.trim();if(!(qty>0)||!unit)return alert('أدخل كمية ووحدة صحيحتين');let newType=false;if(category==='__other__'){if(action==='صرف')return alert('اختر صنفًا موجودًا للصرف');category=stockOther.value.trim();if(!category)return alert('اكتب اسم الصنف');let ex=db.feedTypes.find(x=>x.toLowerCase()===category.toLowerCase());if(ex)category=ex;else newType=true}let key=x=>x.category===category&&String(x.unit||'').trim().toLowerCase()===unit.toLowerCase();let balance=db.stockMoves.filter(key).reduce((sum,x)=>sum+(x.action==='شراء'?Number(x.qty):-Number(x.qty)),0);if(action==='صرف'&&qty>balance+1e-9)return alert(`الكمية غير كافية. المتوفر حاليًا: ${balance} ${unit}`);if(newType)db.feedTypes.push(category);db.stockMoves.push({id:uid(),action,category,qty,unit,date:stockDate.value,notes:stockNotes.value.trim()});stockForm.reset();stockDate.value=today();save()};
 function renderStock(){refreshFeedTypes();let groups={};db.stockMoves.forEach(x=>{let k=x.category+'|'+String(x.unit||'').trim();groups[k]??={category:x.category,unit:x.unit,in:0,out:0};if(x.action==='شراء')groups[k].in+=Number(x.qty);else groups[k].out+=Number(x.qty)});stockBalanceBody.innerHTML=Object.values(groups).sort((a,b)=>a.category.localeCompare(b.category,'ar')).map(x=>`<tr><td>${esc(x.category)}</td><td>${esc(x.unit)}</td><td>${x.in.toFixed(2)}</td><td>${x.out.toFixed(2)}</td><td><strong>${(x.in-x.out).toFixed(2)}</strong></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لم تُسجل حركات مخزون بعد</td></tr>';stockMovesBody.innerHTML=[...db.stockMoves].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${x.action==='شراء'?'وارد / شراء':'منصرف / استهلاك'}</td><td>${esc(x.category)}</td><td>${Number(x.qty).toFixed(2)}</td><td>${esc(x.unit)}</td><td>${esc(x.notes||'—')}</td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد حركات مخزون</td></tr>'}
 exportBtn.onclick=async()=>{db.lastBackup=today();persist();let ok=await saveFile(JSON.stringify(db,null,2),'abu-hatim-backup-'+today()+'.json','application/json');if(ok!==false)render()};
 let skipLock=0;
@@ -341,8 +379,7 @@ async function saveFile(data,name,type){
  else if(navigator.canShare&&window.File){try{const f=new File([data],name,{type});if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==='AbortError')return false}}
  download(data,name,type);return true}
 function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
-importBtn.onclick=()=>{skipLock=Date.now()+120000;importFile.click()};importFile.onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.animals)||!Array.isArray(x.moves)||!Array.isArray(x.expenses))throw 0;if(confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. متابعة؟')){db=x;db.health=Array.isArray(x.health)?x.health:[];db.rations=(x.rations&&typeof x.rations==='object'&&!Array.isArray(x.rations))?x.rations:{};db.stockMoves=Array.isArray(db.stockMoves)?db.stockMoves:[];
-db.feedTypes=Array.isArray(db.feedTypes)&&db.feedTypes.length?db.feedTypes:['شعير فلكس','وافي تربية','مكعبات روابي 21','برسيم','قصب','رودس','أعلاف أخرى'];save();alert('تم الاسترجاع بنجاح')}}catch(_){alert('ملف النسخة الاحتياطية غير صالح')}};r.readAsText(f);e.target.value=''};
+importBtn.onclick=()=>{skipLock=Date.now()+120000;importFile.click()};importFile.onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.animals)||!Array.isArray(x.moves)||!Array.isArray(x.expenses))throw 0;if(confirm('سيتم استبدال البيانات الحالية بالنسخة المختارة. متابعة؟')){db=x;norm();save();alert('تم الاسترجاع بنجاح')}}catch(_){alert('ملف النسخة الاحتياطية غير صالح')}};r.readAsText(f);e.target.value=''};
 csvBtn.onclick=()=>{let rows=[['الرقم','النوع','الجنس','تاريخ الميلاد','العدد','الحالة','ملاحظات'],...db.animals.map(a=>[a.no,a.type,a.sex,a.dob,a.qty,a.status,a.notes])];let csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');saveFile(csv,'abu-hatim-animals.csv','text/csv;charset=utf-8')};
 
 /* ===== v11: finance ===== */
@@ -417,6 +454,40 @@ lockInput.onkeydown=e=>{if(e.key==='Enter')lockBtn.onclick()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&Date.now()>skipLock)showLock()});
 pinSet.onclick=async()=>{let p=pinNew.value.trim();if(!/^\d{4,8}$/.test(p))return alert('اكتب من 4 إلى 8 أرقام');if(hasPin()&&!confirm('سيتم تغيير الرقم السري. متابعة؟'))return;localStorage.setItem(PINKEY,await hashPin(p));pinNew.value='';pinStatus();alert('تم تفعيل القفل. سيُطلب الرقم عند كل فتح للتطبيق.')};
 pinOff.onclick=async()=>{if(!hasPin())return alert('القفل غير مفعّل');let p=pinNew.value.trim();if(await hashPin(p)!==localStorage.getItem(PINKEY))return alert('اكتب الرقم السري الحالي في الخانة ثم اضغط إلغاء القفل');localStorage.removeItem(PINKEY);pinNew.value='';pinStatus()};
+/* ===== v13: sheep supplies ===== */
+function toggleSupOther(){supOtherField.classList.toggle('hide',supCategory.value!=='__other__')}
+supCategory.onchange=toggleSupOther;
+function resetSupForm(){supForm.reset();supId.value='';supDate.value=today();supQty.value=1;supFormTitle.textContent='إضافة لوازم الغنم';supCancel.classList.add('hide');toggleSupOther()}
+supCancel.onclick=resetSupForm;
+supForm.onsubmit=e=>{e.preventDefault();
+let amount=+supAmount.value;if(!supDate.value)return alert('اختر التاريخ');if(!(amount>=0))return alert('المبلغ غير صحيح');
+let cat=supCategory.value;if(cat==='__other__'){cat=supOther.value.trim();if(!cat)return alert('اكتب اسم الصنف')}
+let ex=db.supplyTypes.find(x=>x.toLowerCase()===cat.toLowerCase());if(ex)cat=ex;else db.supplyTypes.push(cat);
+let id=supId.value,old=db.supplies.find(x=>x.id===id);
+let s={id:id||uid(),date:supDate.value,category:cat,desc:supDesc.value.trim(),qty:+supQty.value||0,unit:supUnit.value.trim(),amount,notes:supNotes.value.trim()};
+let label=s.category+(s.desc?': '+s.desc:'');
+let ee=old&&db.expenses.find(x=>x.id===old.expId);
+if(ee)Object.assign(ee,{date:s.date,desc:label,qty:s.qty,unit:s.unit,amount});
+else{ee={id:uid(),date:s.date,category:'لوازم الغنم',desc:label,qty:s.qty,unit:s.unit,amount};db.expenses.push(ee)}
+s.expId=ee.id;
+if(old)Object.assign(old,s);else db.supplies.push(s);
+resetSupForm();save()};
+function refreshSupTypes(){let sv=supCategory.value;
+supCategory.innerHTML=db.supplyTypes.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('')+'<option value="__other__">➕ أخرى (اكتب أي صنف)</option>';
+if([...supCategory.options].some(o=>o.value===sv))supCategory.value=sv;toggleSupOther();
+supTypesBody.innerHTML=db.supplyTypes.map((x,i)=>`<tr><td>${esc(x)}</td><td class="actions"><button type="button" class="danger" onclick="removeSupType(${i})">حذف</button></td></tr>`).join('')||'<tr><td colspan="2" class="empty">لا توجد تصنيفات</td></tr>'}
+function removeSupType(i){let n=db.supplyTypes[i];if(!confirm(`حذف التصنيف "${n}" من القائمة؟ السجلات السابقة ستبقى محفوظة.`))return;db.supplyTypes.splice(i,1);save()}
+function editSupply(id){let x=db.supplies.find(v=>v.id===id);if(!x)return;
+supId.value=x.id;supDate.value=x.date;
+if(![...supCategory.options].some(o=>o.value===x.category)){db.supplyTypes.push(x.category);refreshSupTypes()}
+supCategory.value=x.category;toggleSupOther();supOther.value='';
+supDesc.value=x.desc||'';supQty.value=x.qty||0;supUnit.value=x.unit||'';supAmount.value=x.amount;supNotes.value=x.notes||'';
+supFormTitle.textContent='تعديل سجل اللوازم';supCancel.classList.remove('hide');document.querySelector('[data-page=supplies]').click();scrollTo(0,0)}
+function deleteSupply(id){let x=db.supplies.find(v=>v.id===id);if(!x||!confirm('حذف السجل والمصروف المرتبط به؟'))return;db.expenses=db.expenses.filter(e=>e.id!==x.expId);db.supplies=db.supplies.filter(v=>v.id!==id);save()}
+function renderSupplies(){refreshSupTypes();
+let map={},tot=0;db.supplies.forEach(x=>{map[x.category]??={n:0,t:0};map[x.category].n++;map[x.category].t+=Number(x.amount)||0;tot+=Number(x.amount)||0});
+supSummaryBody.innerHTML=Object.entries(map).sort((a,b)=>b[1].t-a[1].t).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${v.t.toFixed(2)}</td></tr>`).join('')+(db.supplies.length?`<tr><td><strong>الإجمالي</strong></td><td><strong>${db.supplies.length}</strong></td><td><strong>${tot.toFixed(2)}</strong></td></tr>`:'<tr><td colspan="3" class="empty">لا توجد لوازم مسجلة</td></tr>');
+supBody.innerHTML=[...db.supplies].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.desc||'—')}${x.notes?'<br><span class="muted">'+esc(x.notes)+'</span>':''}</td><td>${x.qty||''} ${esc(x.unit||'')}</td><td>${Number(x.amount).toFixed(2)}</td><td class="actions"><button class="secondary" onclick="editSupply('${x.id}')">تعديل</button><button class="danger" onclick="deleteSupply('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد لوازم مسجلة</td></tr>'}
 pinStatus();showLock();
 render();
 </script></body></html>
