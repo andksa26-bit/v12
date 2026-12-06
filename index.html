@@ -215,8 +215,8 @@ input,select,textarea{font-size:16px}
 <div class="field"><label>الوصف / المورد</label><input id="expDesc" required placeholder="مثال: شعير 10 أكياس"></div>
 <div class="field"><label>الكمية</label><input type="number" id="expQty" min="0" step=".01" value="1"></div>
 <div class="field"><label>الوحدة</label><input id="expUnit" placeholder="كيس، كيلو، بالة..."></div>
-<div class="field"><label>المبلغ (ريال)</label><input type="number" id="expAmount" min="0" step=".01" required></div>
-<div class="field"><label>إضافة للمخزون تلقائيًا؟</label><select id="expStock"><option value="">لا</option><option value="1">نعم (صنف علف)</option></select></div> <button class="primary">حفظ المصروف</button></form></div>
+<div class="field"><label>سعر الوحدة (ريال)</label><input type="number" id="expAmount" min="0" step=".01" required><small class="muted" id="expTotal"></small></div>
+<div class="field"><label>إضافة للمخزون تلقائيًا؟</label><select id="expStock"><option value="">لا (مصروف فقط)</option><option value="1">نعم (يزيد المخزون بنفس الكمية)</option></select></div> <button class="primary">حفظ المصروف</button></form></div>
 <div class="panel"><h2>إدارة أسماء الأعلاف</h2>
 <p class="muted">هذه قائمة الأصناف التي تظهر عند تسجيل شراء أو صرف العلف. يمكنك إضافة صنف جديد أو تعديل اسمه.</p>
 <div class="field"><label>اسم العلف الجديد</label><input id="newFeedType" placeholder="اكتب اسم العلف"></div>
@@ -351,13 +351,15 @@ let toStock=expStock.value==='1';
 let isOther=cat==='__other__';
 if(isOther){cat=expOther.value.trim();if(!cat)return alert('اكتب اسم الصنف أو البند');let ex=db.feedTypes.find(x=>x.toLowerCase()===cat.toLowerCase());if(ex)cat=ex}
 if(toStock){if(!isOther&&!db.feedTypes.includes(cat))return alert('الإضافة للمخزون متاحة لأصناف العلف فقط');if(!(qty>0)||!unit)return alert('اكتب الكمية والوحدة لإضافتها للمخزون');if(!db.feedTypes.includes(cat))db.feedTypes.push(cat)}
-db.expenses.push({id:uid(),date,category:cat,desc,qty,unit,amount});
+let price=amount;amount=Math.round((qty>0?qty:1)*price*100)/100;db.expenses.push({id:uid(),date,category:cat,desc,qty,unit,price,amount});
 if(toStock)db.stockMoves.push({id:uid(),action:'شراء',category:cat,qty,unit,date,notes:'من فاتورة: '+desc});
-expenseForm.reset();expDate.value=today();expQty.value=1;save()};
-function renderExpenses(){expensesBody.innerHTML=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.desc)}</td><td>${x.qty||''} ${esc(x.unit||'')}</td><td>${Number(x.amount).toFixed(2)}</td><td>${financial(x.date).label}</td><td><button class="danger" onclick="deleteExpense('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">لا توجد مصروفات</td></tr>';let map={};db.expenses.forEach(x=>{let c=financial(x.date);map[c.label]??={...c,total:0};map[c.label].total+=+x.amount});cyclesBody.innerHTML=Object.values(map).sort((a,b)=>b.start.localeCompare(a.start)).map(c=>`<tr><td>${c.label}</td><td>${c.start}</td><td>${c.end}</td><td>${c.total.toFixed(2)} ر.س</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد بيانات</td></tr>'}
+expenseForm.reset();expDate.value=today();expQty.value=1;autoStockFlag();updExpTotal();save()};
+function renderExpenses(){expensesBody.innerHTML=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.desc)}</td><td>${x.qty||''} ${esc(x.unit||'')}${x.price?'<br><span class="muted">× '+Number(x.price).toFixed(2)+'</span>':''}</td><td>${Number(x.amount).toFixed(2)}</td><td>${financial(x.date).label}</td><td><button class="danger" onclick="deleteExpense('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">لا توجد مصروفات</td></tr>';let map={};db.expenses.forEach(x=>{let c=financial(x.date);map[c.label]??={...c,total:0};map[c.label].total+=+x.amount});cyclesBody.innerHTML=Object.values(map).sort((a,b)=>b.start.localeCompare(a.start)).map(c=>`<tr><td>${c.label}</td><td>${c.start}</td><td>${c.end}</td><td>${c.total.toFixed(2)} ر.س</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد بيانات</td></tr>'}
 function deleteExpense(id){if(confirm('حذف المصروف؟')){db.expenses=db.expenses.filter(x=>x.id!==id);db.supplies=db.supplies.filter(x=>x.expId!==id);save()}}
 function toggleOther(){expOtherField.classList.toggle('hide',expCategory.value!=='__other__');stockOtherField.classList.toggle('hide',stockCategory.value!=='__other__')}
-expCategory.onchange=toggleOther;stockCategory.onchange=toggleOther;
+function autoStockFlag(){expStock.value=db.feedTypes.includes(expCategory.value)?'1':''}
+function updExpTotal(){let q=+expQty.value,pr=+expAmount.value;expTotal.textContent=pr>0?'الإجمالي: '+((q>0?q:1)*pr).toFixed(2)+' ر.س':''}
+expCategory.onchange=()=>{toggleOther();autoStockFlag()};stockCategory.onchange=toggleOther;expQty.oninput=expAmount.oninput=updExpTotal;
 function refreshFeedTypes(){let opts=db.feedTypes.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');const OTHER='<option value="__other__">➕ أخرى (أضف صنفًا جديدًا)</option>';
 let sv=stockCategory.value,ev=expCategory.value;
 stockCategory.innerHTML=opts+OTHER;expCategory.innerHTML=opts+`<option>أدوية وفيتامينات</option><option>مستلزمات وأخرى</option>`+OTHER;
@@ -511,5 +513,5 @@ notifBtn.onclick=async()=>{try{if(!('Notification' in window))return alert('ال
 function dailyTick(){if(autoConsume())render();notifyLow()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyTick()});
 setInterval(dailyTick,3600000);
-dailyTick();
+dailyTick();autoStockFlag();
 </script></body></html>
