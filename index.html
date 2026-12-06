@@ -197,7 +197,7 @@ input,select,textarea{font-size:16px}
 <section id="moves" class="page">
 <div class="panel"><h2>تسجيل حركة القطيع</h2><form id="moveForm">
 <div class="field"><label>التاريخ</label><input type="date" id="moveDate" required></div>
-<div class="field"><label>الحركة</label><select id="moveAction"><option>شراء</option><option>ولادة</option><option>بيع</option><option>نفوق</option><option>ذبح للثلاجة</option><option>تعديل رصيد بالزيادة</option><option>تعديل رصيد بالنقص</option></select></div>
+<div class="field"><label>الحركة</label><select id="moveAction"><option>شراء</option><option>ولادة</option><option>بيع</option><option>نفوق</option><option>ذبح للثلاجة</option></select></div>
 <div class="field"><label>النوع</label><select id="moveType"><option>غنم</option><option>ماعز</option></select></div>
 <div class="field"><label>الجنس</label><select id="moveSex"><option>أنثى</option><option>ذكر</option><option>غير محدد</option></select></div>
 <div class="field"><label>العدد</label><input type="number" id="moveQty" min="1" value="1" required></div>
@@ -261,8 +261,8 @@ input,select,textarea{font-size:16px}
 <div class="panel"><h2>حاسبة العلف</h2><p class="muted">حدّد مقرر كل صنف لكل رأس يوميًا (كبير / صغير)، فيحسب التطبيق الاحتياج اليومي والأسبوعي والشهري والتكلفة والأيام المتبقية من المخزون. الصغير = أقل من 12 شهرًا.</p>
 <div class="field" style="max-width:240px"><label>احسب لـ</label><select id="feedScope"><option value="">الغنم والماعز معًا</option><option value="غنم">الغنم فقط</option><option value="ماعز">الماعز فقط</option></select></div>
 <div class="grid" id="feedHerd" style="margin-top:12px"></div></div>
-<div class="panel"><h2>مقررات العلف (كجم لكل رأس يوميًا)</h2><p class="muted">أصناف العلف تُدار من تبويب «الأعلاف والمصروفات». إن كانت وحدة الصنف كيس فاكتب وزن الكيس بالكيلو.</p><div class="table-wrap"><table><thead><tr><th>الصنف</th><th>كبير</th><th>صغير</th><th>الوحدة</th><th>وزن الوحدة (كجم)</th><th>سعر الوحدة (ر.س)</th></tr></thead><tbody id="rationBody"></tbody></table></div></div>
-<div class="panel"><h2>الاحتياج والمخزون</h2><div class="table-wrap"><table><thead><tr><th>الصنف</th><th>يوميًا (كجم)</th><th>أسبوعيًا</th><th>شهريًا (30 يوم)</th><th>المخزون</th><th>الأيام المتبقية</th><th>تكلفة شهرية</th></tr></thead><tbody id="feedResBody"></tbody></table></div><div id="feedTotal" class="muted" style="margin-top:10px"></div><div class="toolbar"><button class="primary" type="button" id="feedDailyBtn">تسجيل صرف اليوم من المخزون</button></div><p class="muted">يخصم كمية اليوم من المخزون لكل صنف محدد المقرر، وينبّهك إن كان الرصيد غير كافٍ.</p></div>
+<div class="panel"><h2>مقررات العلف (كجم لكل رأس يوميًا)</h2><p class="muted">اكتب «استهلاك يومي» لكل صنف بالوحدة (مثال: شعير 0.5 كيس، برسيم 0.33 ربطة) فيُخصم من المخزون تلقائيًا كل يوم وتصلك تنبيهات قبل النفاد، وتغني عن المقرر بالكيلو. أصناف العلف تُدار من تبويب «الأعلاف والمصروفات». إن كانت وحدة الصنف كيس فاكتب وزن الكيس بالكيلو.</p><div class="table-wrap"><table><thead><tr><th>الصنف</th><th>استهلاك يومي (وحدة)</th><th>كبير</th><th>صغير</th><th>الوحدة</th><th>وزن الوحدة (كجم)</th><th>سعر الوحدة (ر.س)</th></tr></thead><tbody id="rationBody"></tbody></table></div></div>
+<div class="panel"><h2>الاحتياج والمخزون</h2><div class="table-wrap"><table><thead><tr><th>الصنف</th><th>يوميًا</th><th>أسبوعيًا</th><th>شهريًا (30 يوم)</th><th>المخزون</th><th>الأيام المتبقية</th><th>تكلفة شهرية</th></tr></thead><tbody id="feedResBody"></tbody></table></div><div id="feedTotal" class="muted" style="margin-top:10px"></div><div class="toolbar"><button class="primary" type="button" id="feedDailyBtn">تسجيل صرف اليوم من المخزون</button><button class="secondary" type="button" id="notifBtn">🔔 تفعيل تنبيه قرب نفاد المخزون</button></div><p class="muted">يخصم كمية اليوم من المخزون لكل صنف محدد المقرر، وينبّهك إن كان الرصيد غير كافٍ.</p></div>
 </section>
 <section id="health" class="page">
 <div class="panel"><h2>مواعيد قادمة ومتأخرة</h2><div class="table-wrap"><table><thead><tr><th>الموعد</th><th>النوع</th><th>الاسم</th><th>الفئة</th><th>إجراء</th></tr></thead><tbody id="remBody"></tbody></table></div></div>
@@ -394,34 +394,34 @@ function herdFor(scope){let l=current().filter(a=>!scope||a.type===scope);return
 function feedCalc(f,scope){let r=rat(f),h=herdFor(scope),unit=String(r.unit||'').trim();
 let kgu=Number(r.kg)>0?Number(r.kg):(/^(كيلو|كجم|كغ|كغم|kg)$/i.test(unit)?1:0);
 let dailyKg=(Number(r.adult)||0)*h.adult+(Number(r.young)||0)*h.young;
-let dailyUnits=kgu>0?dailyKg/kgu:0;
+let dd=Number(r.daily)>0?Number(r.daily):0;let dailyUnits=dd>0?dd:(kgu>0?dailyKg/kgu:0);if(dd>0&&kgu>0)dailyKg=dd*kgu;
 let left=db.stockMoves.filter(x=>x.category===f&&(!unit||skey(x.unit)===skey(unit))).reduce((s,x)=>s+(x.action==='شراء'?1:-1)*Number(x.qty),0);
 let days=(dailyUnits>0)?left/dailyUnits:null;
 let monthCost=(Number(r.price)>0&&dailyUnits>0)?dailyUnits*30*Number(r.price):0;
 return{dailyKg,dailyUnits,left,days,monthCost,unit,kgu,h}}
-function setRation(i,field,val){let f=db.feedTypes[i];db.rations[f]=db.rations[f]||{};db.rations[f][field]=field==='unit'?String(val).trim():(val===''?'':Number(val));persist();renderFeedResults();renderAlerts()}
+function setRation(i,field,val){let f=db.feedTypes[i];db.rations[f]=db.rations[f]||{};db.rations[f][field]=field==='unit'?String(val).trim():(val===''?'':Number(val));if(field==='daily'&&!(Number(val)>0))delete db.rations[f].lastAuto;autoConsume();persist();renderFeedResults();renderAlerts()}
 function renderFeed(){let sc=feedScope.value,h=herdFor(sc);
 feedHerd.innerHTML=`<div class="card"><small>كبار</small><div class="num">${h.adult}</div></div><div class="card"><small>صغار (أقل من سنة)</small><div class="num">${h.young}</div></div>`;
 rationBody.innerHTML=db.feedTypes.map((f,i)=>{let r=rat(f);let inp=(fld,step,w)=>`<input class="inl" type="number" min="0" step="${step}" value="${r[fld]===undefined||r[fld]===''?'':r[fld]}" onchange="setRation(${i},'${fld}',this.value)">`;
-return `<tr><td>${esc(f)}</td><td>${inp('adult','0.01')}</td><td>${inp('young','0.01')}</td><td><input class="inl" value="${esc(r.unit||'')}" placeholder="كيس" onchange="setRation(${i},'unit',this.value)"></td><td>${inp('kg','0.1')}</td><td>${inp('price','0.01')}</td></tr>`}).join('')||'<tr><td colspan="6" class="empty">لا توجد أصناف</td></tr>';
+return `<tr><td>${esc(f)}</td><td>${inp('daily','0.01')}</td><td>${inp('adult','0.01')}</td><td>${inp('young','0.01')}</td><td><input class="inl" value="${esc(r.unit||'')}" placeholder="كيس" onchange="setRation(${i},'unit',this.value)"></td><td>${inp('kg','0.1')}</td><td>${inp('price','0.01')}</td></tr>`}).join('')||'<tr><td colspan="7" class="empty">لا توجد أصناف</td></tr>';
 renderFeedResults()}
 function renderFeedResults(){let sc=feedScope.value,tot=0,rows='';
-db.feedTypes.forEach(f=>{let r=rat(f);if(!(Number(r.adult)>0||Number(r.young)>0))return;let c=feedCalc(f,sc);tot+=c.monthCost;
+db.feedTypes.forEach(f=>{let r=rat(f);if(!(Number(r.adult)>0||Number(r.young)>0||Number(r.daily)>0))return;let c=feedCalc(f,sc);tot+=c.monthCost;
 let dayTxt=c.days===null?'—':(c.days<=0?'<span class="tag low">منتهي</span>':`<span class="tag ${c.days<=7?'low':'ok'}">${Math.floor(c.days)} يوم</span>`);
-rows+=`<tr><td>${esc(f)}</td><td>${c.dailyKg.toFixed(1)}</td><td>${(c.dailyKg*7).toFixed(1)}</td><td>${(c.dailyKg*30).toFixed(1)}</td><td>${c.left.toFixed(2)} ${esc(c.unit)}</td><td>${dayTxt}</td><td>${c.monthCost?c.monthCost.toFixed(2):'—'}</td></tr>`});
+let fm=m=>c.kgu>0?(c.dailyKg*m).toFixed(1)+' كجم':(c.dailyUnits*m).toFixed(2)+' '+esc(c.unit);rows+=`<tr><td>${esc(f)}</td><td>${fm(1)}</td><td>${fm(7)}</td><td>${fm(30)}</td><td>${c.left.toFixed(2)} ${esc(c.unit)}</td><td>${dayTxt}</td><td>${c.monthCost?c.monthCost.toFixed(2):'—'}</td></tr>`});
 feedResBody.innerHTML=rows||'<tr><td colspan="7" class="empty">أدخل مقررات العلف في الجدول أعلاه لتظهر الحسابات</td></tr>';
 feedTotal.innerHTML=tot?`إجمالي التكلفة الشهرية التقديرية: <strong>${tot.toFixed(2)} ر.س</strong>`:'<span class="muted">أدخل سعر الوحدة ووزنها لحساب التكلفة.</span>';
 }
 feedScope.onchange=renderFeed;
 feedDailyBtn.onclick=()=>{let sc=feedScope.value,d=today(),done=[],skip=[];
-db.feedTypes.forEach(f=>{let r=rat(f);let c=feedCalc(f,sc);if(!(c.dailyUnits>0)||!c.unit)return;
+db.feedTypes.forEach(f=>{let r=rat(f);if(Number(r.daily)>0)return;let c=feedCalc(f,sc);if(!(c.dailyUnits>0)||!c.unit)return;
 if(db.stockMoves.some(x=>x.category===f&&x.date===d&&x.auto)&&!confirm(`سبق تسجيل صرف «${f}» اليوم. تسجيله مرة أخرى؟`))return;
 let q=Math.round(c.dailyUnits*100)/100;if(q>c.left+1e-9){skip.push(f);return}
 db.stockMoves.push({id:uid(),action:'صرف',category:f,qty:q,unit:c.unit,date:d,notes:'صرف يومي تلقائي',auto:true});done.push(`${f}: ${q} ${c.unit}`)});
 if(!done.length&&!skip.length)return alert('حدّد المقرر والوحدة ووزن الوحدة أولًا');
 save();alert((done.length?'تم تسجيل صرف اليوم:\n'+done.join('\n'):'')+(skip.length?'\n\nرصيد غير كافٍ لـ: '+skip.join('، '):''))};
 function renderAlerts(){let h='';
-let low=[];db.feedTypes.forEach(f=>{let r=rat(f);if(!(Number(r.adult)>0||Number(r.young)>0))return;let c=feedCalc(f,'');if(c.days!==null&&c.days<=7)low.push(`${f} (${c.days<=0?'منتهي':Math.floor(c.days)+' يوم'})`)});
+let low=[];db.feedTypes.forEach(f=>{let r=rat(f);if(!(Number(r.adult)>0||Number(r.young)>0||Number(r.daily)>0))return;let c=feedCalc(f,'');if(c.days!==null&&c.days<=7)low.push(`${f} (${c.days<=0?'منتهي':Math.floor(c.days)+' يوم'})`)});
 if(low.length)h+=`<div class="alert">⚠ مخزون العلف يقارب النفاد: ${esc(low.join('، '))}</div>`;
 let due=dueList(7);if(due.length){let names=due.slice(0,3).map(r=>r.name+' ('+dueTxt(r.next)+')').join('، ');h+=`<div class="alert">🩺 ${due.length} موعد صحي قريب أو متأخر: ${esc(names)}${due.length>3?' ...':''}</div>`}
 let has=db.animals.length||db.moves.length||db.expenses.length;
@@ -490,4 +490,26 @@ supSummaryBody.innerHTML=Object.entries(map).sort((a,b)=>b[1].t-a[1].t).map(([k,
 supBody.innerHTML=[...db.supplies].sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.desc||'—')}${x.notes?'<br><span class="muted">'+esc(x.notes)+'</span>':''}</td><td>${x.qty||''} ${esc(x.unit||'')}</td><td>${Number(x.amount).toFixed(2)}</td><td class="actions"><button class="secondary" onclick="editSupply('${x.id}')">تعديل</button><button class="danger" onclick="deleteSupply('${x.id}')">حذف</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">لا توجد لوازم مسجلة</td></tr>'}
 pinStatus();showLock();
 render();
+
+/* ===== v14: auto stock consumption + low-stock notification ===== */
+function autoConsume(){let changed=false,t=today();
+db.feedTypes.forEach(f=>{let r=db.rations[f];if(!r||!(Number(r.daily)>0)||!String(r.unit||'').trim())return;let unit=String(r.unit).trim();
+if(!r.lastAuto){r.lastAuto=t;changed=true;return}
+let d=new Date(r.lastAuto+'T12:00:00'),end=new Date(t+'T12:00:00'),n=0;
+while(d<end&&n<90){d.setDate(d.getDate()+1);n++;
+let ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let bal=db.stockMoves.filter(x=>x.category===f&&skey(x.unit)===skey(unit)).reduce((s,x)=>s+(x.action==='شراء'?1:-1)*Number(x.qty),0);
+let q=Math.min(Number(r.daily),Math.max(0,Math.round(bal*100)/100));
+if(q>0)db.stockMoves.push({id:uid(),action:'صرف',category:f,qty:q,unit,date:ds,notes:'صرف يومي تلقائي',auto:true});
+r.lastAuto=ds;changed=true}});
+if(changed)persist();return changed}
+function notifyLow(){try{if(!('Notification' in window)||Notification.permission!=='granted')return;
+db.notified=db.notified||{};let t=today(),low=[];
+db.feedTypes.forEach(f=>{let r=rat(f);if(!(Number(r.daily)>0))return;let c=feedCalc(f,'');if(c.days!==null&&c.days<=3&&db.notified[f]!==t){low.push(f+' ('+(c.days<=0?'منتهي':'يكفي '+Math.floor(c.days)+' يوم')+')');db.notified[f]=t}});
+if(low.length){persist();new Notification('⚠ مخزون العلف يقارب النفاد',{body:low.join('، ')})}}catch(e){}}
+notifBtn.onclick=async()=>{try{if(!('Notification' in window))return alert('المتصفح لا يدعم الإشعارات. سيظهر التنبيه داخل التطبيق في الصفحة الرئيسية.');let p=await Notification.requestPermission();alert(p==='granted'?'تم تفعيل الإشعارات.':'لم يُسمح بالإشعارات. سيظهر التنبيه داخل التطبيق.');notifyLow()}catch(e){alert('تعذّر تفعيل الإشعارات هنا. سيظهر التنبيه داخل التطبيق.')}};
+function dailyTick(){if(autoConsume())render();notifyLow()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dailyTick()});
+setInterval(dailyTick,3600000);
+dailyTick();
 </script></body></html>
